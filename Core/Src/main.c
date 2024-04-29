@@ -129,17 +129,9 @@ int main(void)
 		  .DB[7].PIN  = LCD_DB7_Pin
   };
   hlcd = SC2004CS_Init( lcd_io);
-
-  DISP_DATA_IO disp_io = {
-		  .CS0.PORT = SPI1_CS0_GPIO_Port,
-		  .CS0.PIN  = SPI1_CS0_Pin,
-		  .CS1.PORT = SPI1_CS1_GPIO_Port,
-		  .CS1.PIN  = SPI1_CS1_Pin
-  };
-  hdisp_data = DISP_DATA_Init( &hspi1, disp_io);
+  hdisp_data = DISP_DATA_Init( &hspi1);
   hdisp_lcd  = DISP_LCD_Init( hlcd, hdisp_data);
 
-  DISP_DATA_Start( hdisp_data);
   DISP_LCD_DispFixData( hdisp_lcd);
 
   /* USER CODE END 2 */
@@ -148,6 +140,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  DISP_DATA_Update( hdisp_data);
 	  DISP_LCD_DispValData( hdisp_lcd);
     /* USER CODE END WHILE */
 
@@ -405,17 +398,17 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : SPI1_CS0_Pin */
-  GPIO_InitStruct.Pin = SPI1_CS0_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  /*Configure GPIO pin : CS0_Pin */
+  GPIO_InitStruct.Pin = CS0_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(SPI1_CS0_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(CS0_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : SPI1_CS1_Pin */
-  GPIO_InitStruct.Pin = SPI1_CS1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  /*Configure GPIO pin : CS1_Pin */
+  GPIO_InitStruct.Pin = CS1_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(SPI1_CS1_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(CS1_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : LCD_DB6_Pin LCD_DB7_Pin */
   GPIO_InitStruct.Pin = LCD_DB6_Pin|LCD_DB7_Pin;
@@ -430,6 +423,13 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI4_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI4_IRQn);
 
 /* USER CODE BEGIN MX_GPIO_Init_2 */
 /* USER CODE END MX_GPIO_Init_2 */

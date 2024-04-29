@@ -10,35 +10,6 @@
 #include <string.h>
 #include "DispData.h"
 
-/**
- * @def DATA_CTRL_POS
- * @brief data control bits position
- *
- */
-#define DATA_CTRL_POS			14
-
-/**
- * @def DATA_DP_BIT_POS
- * @brief drive mode select bit position
- *
- */
-#define DATA_DP_BIT_POS			0x04
-
-/**
- * @def DATA_DQ_BIT_POS
- * @brief AD, DSP function select bit position
- *
- */
-#define DATA_DQ_BIT_POS			0x02
-
-/**
- * @def DATA_IDX_BIT_POS
- * @brief data index bit position
- *
- */
-#define DATA_IDX_BIT_POS		0x01
-
-static void update_data( DISP_DATA_HANDLE *handle);
 static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src);
 static void update_data_ic2( DISP_DATA_HANDLE *handle, uint8_t *src);
 
@@ -46,55 +17,43 @@ static void update_data_ic2( DISP_DATA_HANDLE *handle, uint8_t *src);
  * @fn DISP_DATA_HANDLE DISP_DATA_Init*(SPI_HandleTypeDef*, DISP_DATA_IO)
  * @brief Initialize Display data
  *
- * @pre 				initialize spi_handle, io
+ * @pre 				initialize spi_handle
  * @post
  * @param spi_handle	SPI handle
- * @param io			LC7582 CS IO
  * @return				Display data handle
  */
-DISP_DATA_HANDLE *DISP_DATA_Init( SPI_HandleTypeDef *spi_handle, DISP_DATA_IO io)
+DISP_DATA_HANDLE *DISP_DATA_Init( SPI_HandleTypeDef *spi_handle)
 {
 	DISP_DATA_HANDLE *ret = malloc( sizeof(DISP_DATA_HANDLE));
 	if( ret == NULL) return ret;
 
 	ret->SPI_HANDLE = spi_handle;
-	ret->IO = io;
 
 	return ret;
 }
 
 /**
- * @fn bool DISP_DATA_Start(DISP_DATA_HANDLE*)
- * @brief Display data update start
+ * @fn DISP_DATA_IntCs0(DISP_DATA_HANDLE*)
+ * @brief get CS0 interrupt
  *
- * @pre 			initialize Display data / Stop Display data
- * @post
  * @param handle	Display data handle
- * @return			true : start / false : cannot start
+ * @return			true : detect CS0 interrupt / false : not detect
  */
-bool DISP_DATA_Start( DISP_DATA_HANDLE *handle)
+bool DISP_DATA_IntCs0( DISP_DATA_HANDLE *handle)
 {
-	HAL_StatusTypeDef ret;
-
-	ret = HAL_SPI_Receive_IT( handle->SPI_HANDLE, handle->SPI_DATA, DISP_SPI_DATA_SIZE);
-	return ( ret == HAL_OK)? true: false;
+	return handle->INT_CS0;
 }
 
 /**
- * @fn bool DISP_DATA_Stop(DISP_DATA_HANDLE*)
- * @brief Display data update stop
+ * @fn bool DISP_DATA_IntCs1(DISP_DATA_HANDLE*)
+ * @brief get CS1 interrupt
  *
- * @pre 			Start Display data
- * @post
  * @param handle	Display data handle
- * @return			true : stop / false : cannot stop
+ * @return			true : detect CS1 interrupt / false : not detect
  */
-bool DISP_DATA_Stop( DISP_DATA_HANDLE *handle)
+bool DISP_DATA_IntCs1( DISP_DATA_HANDLE *handle)
 {
-	HAL_StatusTypeDef ret;
-
-	ret = HAL_SPI_Abort_IT( handle->SPI_HANDLE);
-	return ( ret == HAL_OK)? true: false;
+	return handle->INT_CS1;
 }
 
 /**
@@ -112,6 +71,34 @@ bool DISP_DATA_Updated( DISP_DATA_HANDLE *handle)
 }
 
 /**
+ * @fn void DISP_DATA_IntCs0Clear(DISP_DATA_HASNDLE*)
+ * @brief CS0 interrupt flag clear
+ *
+ * @param handle	Display data handle
+ * @return
+ */
+void DISP_DATA_IntCs0Clear( DISP_DATA_HANDLE *handle)
+{
+	__disable_irq();
+	handle->INT_CS0 = false;
+	__enable_irq();
+}
+
+/**
+ * @fn void DISP_DATA_IntCs1Clear(DISP_DATA_HASNDLE*)
+ * @brief CS1 interrupt flag clear
+ *
+ * @param handle	Display data handle
+ * @return
+ */
+void DISP_DATA_IntCs1Clear( DISP_DATA_HANDLE *handle)
+{
+	__disable_irq();
+	handle->INT_CS1 = false;
+	__enable_irq();
+}
+
+/**
  * @fn void DIPS_DATA_UpdateClear(DISP_DATA_HANDLE*)
  * @brief Display data updated flag clear
  *
@@ -121,63 +108,55 @@ bool DISP_DATA_Updated( DISP_DATA_HANDLE *handle)
  */
 void DIPS_DATA_UpdateClear( DISP_DATA_HANDLE *handle)
 {
-	__disable_irq();
 	handle->UPDATED = false;
-	__enable_irq();
 }
 
+/**
+ * @fn void DIPS_DATA_Update(DISP_DATA_HANDLE*)
+ * @brief Display data update
+ *
+ * @param handle	Display data handle
+ */
+void DISP_DATA_Update( DISP_DATA_HANDLE *handle)
+{
+	HAL_StatusTypeDef ret = HAL_OK;
+	bool cs0;
+	bool cs1;
+
+	cs0 = DISP_DATA_IntCs0( handle);
+	cs1 = DISP_DATA_IntCs1( handle);
+
+	if( cs0 || cs1){
+		if( ret == HAL_OK) ret = HAL_SPI_Receive( handle->SPI_HANDLE, handle->SPI_DATA, DISP_SPI_DATA_SIZE, 2);
+		if( ret == HAL_OK) handle->UPDATED = true;
+	}
+	if( cs0){
+		if( ret == HAL_OK) update_data_ic1( handle, handle->SPI_DATA);
+		DISP_DATA_IntCs0Clear( handle);
+	}else if( cs1){
+		if( ret == HAL_OK) update_data_ic2( handle, handle->SPI_DATA);
+		DISP_DATA_IntCs1Clear( handle);
+	}else{
+		// do nothing
+	}
+}
 
 /**
- * @fn void DISP_DATA_RxCpltCallback(DISP_DATA_HANDLE*, SPI_HandleTypeDef*)
- * @brief update display data
+ * @fn void DISP_DATA_EXTI_Callback( DISP_DATA_HANDLE*, bool, bool)
+ * @brief update CSx interrupt flag
  *
- * @pre
- * @post
- * @param handle		Display data handle
+ * @param handle	Display data handle
+ * @param cs0		CS0 interrupt flag
+ * @param cs1		CS1 interrupt flag
  */
-void DISP_DATA_RxCpltCallback( DISP_DATA_HANDLE *handle)
+void DISP_DATA_EXTI_Callback( DISP_DATA_HANDLE *handle, bool cs0, bool cs1)
 {
-	update_data( handle);
-	HAL_SPI_Receive_IT( handle->SPI_HANDLE, handle->SPI_DATA, DISP_SPI_DATA_SIZE);
+	handle->INT_CS0 = cs0;
+	handle->INT_CS1 = cs1;
 }
 
 static uint8_t HOGE0[14];
 static uint8_t HOGE1[14];
-
-/**
- * @fn void update_data(DISP_DATA_HANDLE*)
- * @brief update data
- *
- * @pre
- * @post
- * @param handle	Display data handle
- */
-static void update_data( DISP_DATA_HANDLE *handle)
-{
-	bool update_flg = true;
-	GPIO_PinState cs0;
-	GPIO_PinState cs1;
-
-	cs0 = HAL_GPIO_ReadPin( handle->IO.CS0.PORT, handle->IO.CS0.PIN);
-	cs1 = HAL_GPIO_ReadPin( handle->IO.CS1.PORT, handle->IO.CS1.PIN);
-
-	if( ( cs0 == GPIO_PIN_SET) && ( cs1 == GPIO_PIN_RESET)){
-		memcpy( HOGE0, handle->SPI_DATA, 14);
-/*		printf( "cs0 %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n",
-				HOGE[0], HOGE[1], HOGE[2], HOGE[3], HOGE[4], HOGE[5], HOGE[6], HOGE[7], HOGE[8], HOGE[9], HOGE[10], HOGE[11], HOGE[12], HOGE[13]);
-*/		update_data_ic1( handle, handle->SPI_DATA);
-	}else if( ( cs0 == GPIO_PIN_RESET) && ( cs1 == GPIO_PIN_SET)){
-		memcpy( HOGE1, handle->SPI_DATA, 14);
-/*		printf( "cs1 %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n",
-				HOGE[0], HOGE[1], HOGE[2], HOGE[3], HOGE[4], HOGE[5], HOGE[6], HOGE[7], HOGE[8], HOGE[9], HOGE[10], HOGE[11], HOGE[12], HOGE[13]);
-*/		update_data_ic2( handle, handle->SPI_DATA);
-	}else{
-		update_flg = false;
-	}
-	if( update_flg){
-		handle->UPDATED = true;
-	}
-}
 
 /**
  * @fn bool update_data_ic1(DISP_DATA_HANDLE*, uint8_t*)

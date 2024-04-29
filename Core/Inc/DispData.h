@@ -20,16 +20,6 @@
 #define DISP_SPI_DATA_SIZE		14
 
 /**
- * @struct _DISP_DATA_IO
- * @brief LC7582 CS IO
- *
- */
-typedef struct _DISP_DATA_IO{
-	IO_PIN CS0;
-	IO_PIN CS1;
-} DISP_DATA_IO;
-
-/**
  * @struct _DISP_DATA
  * @brief Display data
  *
@@ -74,17 +64,21 @@ typedef struct _DISP_DATA{
  */
 typedef struct _DISP_DATA_HANDLE{
 	SPI_HandleTypeDef *SPI_HANDLE;
-	DISP_DATA_IO      IO;
 	DISP_DATA COMP_DATA;
+	bool      INT_CS0;
+	bool      INT_CS1;
 	bool      UPDATED;
 	uint8_t   SPI_DATA[DISP_SPI_DATA_SIZE];
 } DISP_DATA_HANDLE;
 
-DISP_DATA_HANDLE *DISP_DATA_Init( SPI_HandleTypeDef *spi_handle, DISP_DATA_IO io);
-bool DISP_DATA_Start( DISP_DATA_HANDLE *handle);
-bool DISP_DATA_Stop( DISP_DATA_HANDLE *handle);
+DISP_DATA_HANDLE *DISP_DATA_Init( SPI_HandleTypeDef *spi_handle);
+bool DIPS_DATA_IntCs0( DISP_DATA_HANDLE *handle);
+bool DISP_DATA_IntCs1( DISP_DATA_HANDLE *hanlde);
 bool DISP_DATA_Updated( DISP_DATA_HANDLE *handle);
+void DISP_DATA_IntCs0Clear( DISP_DATA_HANDLE *hanlde);
+void DISP_DATA_IntCs1Clear( DISP_DATA_HANDLE *hanlde);
 void DIPS_DATA_UpdateClear( DISP_DATA_HANDLE *handle);
-void DISP_DATA_RxCpltCallback( DISP_DATA_HANDLE *handle);
+void DISP_DATA_Update( DISP_DATA_HANDLE *handle);
+void DISP_DATA_EXTI_Callback( DISP_DATA_HANDLE *handle, bool cs0, bool cs1);
 
 #endif /* DISPDATA_H_ */
