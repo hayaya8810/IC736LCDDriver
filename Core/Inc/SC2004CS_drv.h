@@ -1,0 +1,118 @@
+/*
+ * SC2004CS_drv.h
+ *
+ *  Created on: Oct 19, 2023
+ *      Author: hayan
+ */
+
+#ifndef INC_SC2004CS_DRV_H_
+#define INC_SC2004CS_DRV_H_
+
+#include <stdbool.h>
+#include "main.h"
+#include "Tools.h"
+
+/**
+ * @def SC2004SC_ROWS
+ * @brief text rows
+ *
+ */
+#define SC2004CS_ROWS	20
+
+/**
+ * @def SC2004SC_COLS
+ * @brief text columns
+ *
+ */
+#define SC2004CS_COLS	4
+
+/**
+ * @struct _SC2004CS_IO
+ * @brief SC2004CS IO pins
+ *
+ */
+typedef struct _SC2004CS_IO{
+	IO_PIN RS;
+	IO_PIN RW;
+	IO_PIN EN;
+	IO_PIN DB[8];
+} SC2004CS_IO;
+
+/**
+ * @struct _SC2004CS_HANDLE
+ * @brief SC2004CS handle
+ *
+ */
+typedef struct _SC2004CS_HANDLE{
+	SC2004CS_IO PINS;
+	uint32_t DELAY_COUNT;
+} SC2004CS_HANDLE;
+
+/**
+ * @enum _SC2004CS_ENTRY_MODE
+ * @brief entry mode setting flag
+ *
+ */
+typedef enum _SC2004CS_ENTRY_MODE{
+	SC2004CS_ENTRY_MODE_INC   = 0x02,/**< SC2004CS_ENTRY_MODE_INC */
+	SC2004CS_ENTRY_MODE_DEC   = 0x00,/**< SC2004CS_ENTRY_MODE_DEC */
+	SC2004CS_ENTRY_MODE_SHIFT = 0x01,/**< SC2004CS_ENTRY_MODE_SHIFT */
+	SC2004CS_ENTRY_MODE_FIX   = 0x00,/**< SC2004CS_ENTRY_MODE_FIX */
+} SC2004CS_ENTRY_MODE;
+
+/**
+ * @enum _SC2004CS_VIEW_ON_OFF
+ * @brief view elements ON/OFF flags
+ *
+ */
+typedef enum _SC2004CS_VIEW_ON_OFF{
+	SC2004CS_VIEW_ON_OFF_ALL_ON  = 0x04,/**< SC2004CS_VIEW_ON_OFF_ALL_ON */
+	SC2004CS_VIEW_ON_OFF_ALL_OFF = 0x00,/**< SC2004CS_VIEW_ON_OFF_ALL_OFF */
+	SC2004CS_VIEW_ON_OFF_CUR_ON  = 0x02,/**< SC2004CS_VIEW_ON_OFF_CUR_ON */
+	SC2004CS_VIEW_ON_OFF_CUR_OFF = 0x00,/**< SC2004CS_VIEW_ON_OFF_CUR_OFF */
+	SC2004CS_VIEW_ON_OFF_BLK_ON  = 0x01,/**< SC2004CS_VIEW_ON_OFF_BLK_ON */
+	SC2004CS_VIEW_ON_OFF_BLK_OFF = 0x00,/**< SC2004CS_VIEW_ON_OFF_BLK_OFF */
+} SC2004CS_VIEW_ON_OFF;
+
+/**
+ * @enum _SC2004CS_SHIFT_CUR_VIEW
+ * @brief shift cursor/view flags
+ *
+ */
+typedef enum _SC2004CS_SHIFT_CUR_VIEW{
+	SC2004CS_SHIFT_CUR_VIEW_VIEW  = 0x08,/**< SC2004CS_SHIFT_CUR_VIEW_VIEW */
+	SC2004CS_SHIFT_CUR_VIEW_CUR   = 0x00,/**< SC2004CS_SHIFT_CUR_VIEW_CUR */
+	SC2004CS_SHIFT_CUR_VIEW_RIGHT = 0x04,/**< SC2004CS_SHIFT_CUR_VIEW_RIGHT */
+	SC2004CS_SHIFT_CUR_VIEW_LEFT  = 0x00,/**< SC2004CS_SHIFT_CUR_VIEW_LEFT */
+} SC2004CS_SHIFT_CUR_VIEW;
+
+/**
+ * @enum _SC2004CS_FUNCTION
+ * @brief function set flags
+ *
+ */
+typedef enum _SC2004CS_FUNCTION{
+	SC2004CS_FUNCTION_8BIT   = 0x10,/**< SC2004CS_FUNCTION_8BIT */
+	SC2004CS_FUNCTION_4BIT   = 0x00,/**< SC2004CS_FUNCTION_4BIT */
+	SC2004CS_FUNCTION_2LINES = 0x08,/**< SC2004CS_FUNCTION_2LINES */
+	SC2004CS_FUNCTION_1LINE  = 0x00,/**< SC2004CS_FUNCTION_1LINE */
+	SC2004CS_FUNCTION_10DOT  = 0x04,/**< SC2004CS_FUNCTION_10DOT */
+	SC2004CS_FUNCTION_7DOT   = 0x00,/**< SC2004CS_FUNCTION_7DOT */
+} SC2004CS_FUNCTION;
+
+SC2004CS_HANDLE *SC2004CS_Init( SC2004CS_IO io);
+void SC2004CS_Clear( SC2004CS_HANDLE *handle);
+void SC2004CS_CursorHome( SC2004CS_HANDLE *hanlde);
+void SC2004CS_SetEntryMode( SC2004CS_HANDLE *handle, SC2004CS_ENTRY_MODE flg);
+void SC2004CS_SetViewOnOff( SC2004CS_HANDLE *handle, SC2004CS_VIEW_ON_OFF flg);
+void SC2004CS_ShiftCurView( SC2004CS_HANDLE *handle, SC2004CS_SHIFT_CUR_VIEW flg);
+void SC2004CS_SetFunction( SC2004CS_HANDLE *handle, SC2004CS_FUNCTION flg);
+void SC2004CS_SetCgAddr( SC2004CS_HANDLE *handle, uint8_t addr);
+void SC2004CS_SetDdAddr( SC2004CS_HANDLE *handle, uint8_t addr);
+void SC2004CS_GetBusy( SC2004CS_HANDLE *handle, bool *busy, uint8_t *addr);
+void SC2004CS_SetData( SC2004CS_HANDLE *handle, uint8_t data);
+void SC2004CS_GetData( SC2004CS_HANDLE *handle, uint8_t *data);
+bool SC2004CS_SetChar( SC2004CS_HANDLE *handle, int32_t row, int32_t col, char data);
+bool SC2004CS_SetText( SC2004CS_HANDLE *handle, int32_t row, int32_t col, char *data, int32_t len);
+
+#endif /* INC_SC2004CS_DRV_H_ */
