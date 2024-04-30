@@ -106,8 +106,10 @@ void DISP_DATA_EXTI_Callback( DISP_DATA_HANDLE *handle, bool cs0, bool cs1)
 	handle->INT_CS1 = cs1;
 }
 
-static uint8_t HOGE0[14];
-static uint8_t HOGE1[14];
+static uint8_t HOGE00[7];
+static uint8_t HOGE01[7];
+static uint8_t HOGE10[7];
+static uint8_t HOGE11[7];
 
 /**
  * @fn bool update_data_ic1(DISP_DATA_HANDLE*, uint8_t*)
@@ -120,8 +122,8 @@ static uint8_t HOGE1[14];
  */
 static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src)
 {
-	if( src[6] & 0x01){
-		memcpy( &HOGE0[0], src, 7);
+	if( ( src[6] & 0x01) == 0x00){
+		memcpy( HOGE00, src, 7);
 
 		handle->COMP_DATA.TONE_MODE    = ( src[1] & 0x80)? true: false;
 		handle->COMP_DATA.FM_MODE      = ( src[1] & 0x08)? true: false;
@@ -142,7 +144,7 @@ static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src)
 		handle->COMP_DATA.MAIN_FREQ[5] = ( src[3] & 0x03) >> 0;
 		handle->COMP_DATA.MAIN_FREQ[6] = ( src[4] & 0x30) >> 4;
 	}else{
-		memcpy( &HOGE0[7], src, 7);
+		memcpy( HOGE01, src, 7);
 
 		handle->COMP_DATA.USB_MODE     = ( src[4] & 0x08)? true: false;
 		handle->COMP_DATA.LSB_MODE     = ( src[4] & 0x04)? true: false;
@@ -172,20 +174,20 @@ static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src)
  */
 static void update_data_ic2( DISP_DATA_HANDLE *handle, uint8_t *src)
 {
-	if( src[6] & 0x01){
-		memcpy( &HOGE1[0], src, 7);
+	if( ( src[6] & 0x01) == 0x00){
+		memcpy( HOGE10, src, 7);
 
-		handle->COMP_DATA.CH_MODE     = ( src[0]  & 0x80)? true: false;
-		handle->COMP_DATA.SELECT_MODE = ( src[0]  & 0x08)? true: false;
-		handle->COMP_DATA.BLANK_MODE  = ( src[1]  & 0x80)? true: false;
-		handle->COMP_DATA.MEMO_MODE   = ( src[1]  & 0x08)? true: false;
-		handle->COMP_DATA.SUB_COMMA   = ( src[2]  & 0x80)? true: false;
-		handle->COMP_DATA.SPLIT_MODE  = ( src[2]  & 0x08)? true: false;
-		handle->COMP_DATA.D_TX_MODE   = ( src[3]  & 0x80)? true: false;
-		handle->COMP_DATA.SUB_DOT     = ( src[3]  & 0x08)? true: false;
-		handle->COMP_DATA.RIT_MODE    = ( src[4]  & 0x80)? true: false;
-		handle->COMP_DATA.FT_MODE     = ( src[4]  & 0x08)? true: false;
-		handle->COMP_DATA.XFC_MODE    = ( src[4]  & 0x04)? true: false;
+		handle->COMP_DATA.CH_MODE     = ( src[0] & 0x80)? true: false;
+		handle->COMP_DATA.SELECT_MODE = ( src[0] & 0x08)? true: false;
+		handle->COMP_DATA.BLANK_MODE  = ( src[1] & 0x80)? true: false;
+		handle->COMP_DATA.MEMO_MODE   = ( src[1] & 0x08)? true: false;
+		handle->COMP_DATA.SUB_COMMA   = ( src[2] & 0x80)? true: false;
+		handle->COMP_DATA.SPLIT_MODE  = ( src[2] & 0x08)? true: false;
+		handle->COMP_DATA.D_TX_MODE   = ( src[3] & 0x80)? true: false;
+		handle->COMP_DATA.SUB_DOT     = ( src[3] & 0x08)? true: false;
+		handle->COMP_DATA.RIT_MODE    = ( src[4] & 0x80)? true: false;
+		handle->COMP_DATA.FT_MODE     = ( src[4] & 0x08)? true: false;
+		handle->COMP_DATA.XFC_MODE    = ( src[4] & 0x04)? true: false;
 
 		handle->COMP_DATA.MEMO_CH[0]  = ( src[0] & 0x30) >> 4;
 		handle->COMP_DATA.MEMO_CH[1]  = ( src[0] & 0x03) >> 0;
@@ -197,7 +199,7 @@ static void update_data_ic2( DISP_DATA_HANDLE *handle, uint8_t *src)
 		handle->COMP_DATA.SUB_FREQ[5] = ( src[3] & 0x03) >> 0;
 		handle->COMP_DATA.SUB_FREQ[6] = ( src[4] & 0x30) >> 4;
 	}else{
-		memcpy( &HOGE1[7], src, 7);
+		memcpy( HOGE11, src, 7);
 
 		handle->COMP_DATA.VFOB_MODE   = ( src[4] & 0x80)? true: false;
 		handle->COMP_DATA.VFOA_MODE   = ( src[4] & 0x40)? true: false;

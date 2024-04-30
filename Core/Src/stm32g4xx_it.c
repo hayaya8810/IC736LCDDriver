@@ -251,18 +251,7 @@ void TIM1_UP_TIM16_IRQHandler(void)
   */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	GPIO_PinState cs0 = GPIO_PIN_RESET;
-	GPIO_PinState cs1 = GPIO_PIN_RESET;
-
-	if( GPIO_Pin == CS0_Pin){
-		cs0 = HAL_GPIO_ReadPin( CS0_GPIO_Port, CS0_Pin);
-	}else if( GPIO_Pin == CS1_Pin){
-		cs1 = HAL_GPIO_ReadPin( CS1_GPIO_Port, CS1_Pin);
-	}
-
-	if( ( cs0 == GPIO_PIN_SET) || ( cs1 == GPIO_PIN_SET)){
-		DISP_DATA_EXTI_Callback( hdisp_data, (cs0 == GPIO_PIN_SET)? true: false, (cs1 == GPIO_PIN_SET)? true: false);
-	}
+	DISP_DATA_EXTI_Callback( hdisp_data, ( GPIO_Pin == CS0_Pin)? true: false, ( GPIO_Pin == CS0_Pin)? true: false);
 }
 
 /* USER CODE END 1 */
