@@ -10,14 +10,8 @@
 
 #include <stdbool.h>
 #include "main.h"
+#include "LC7582_drv.h"
 #include "Tools.h"
-
-/**
- * @def DISP_SPI_DATA_SIZE
- * @brief LC7582 receive data size
- *
- */
-#define DISP_SPI_DATA_SIZE		7
 
 /**
  * @struct _DISP_DATA
@@ -63,18 +57,14 @@ typedef struct _DISP_DATA{
  *
  */
 typedef struct _DISP_DATA_HANDLE{
-	SPI_HandleTypeDef *SPI_HANDLE;
+	LC7582_HANDLE *LC7582_HANDLE;
 	DISP_DATA COMP_DATA;
-	bool      INT_CS0;
-	bool      INT_CS1;
-	bool      UPDATED;
-	uint8_t   SPI_DATA[DISP_SPI_DATA_SIZE];
+	bool UPDATED;
 } DISP_DATA_HANDLE;
 
-DISP_DATA_HANDLE *DISP_DATA_Init( SPI_HandleTypeDef *spi_handle);
+DISP_DATA_HANDLE *DISP_DATA_Init( LC7582_HANDLE *handle);
 bool DISP_DATA_Updated( DISP_DATA_HANDLE *handle);
 void DIPS_DATA_UpdateClear( DISP_DATA_HANDLE *handle);
 void DISP_DATA_Update( DISP_DATA_HANDLE *handle);
-void DISP_DATA_EXTI_Callback( DISP_DATA_HANDLE *handle, bool cs0, bool cs1);
 
 #endif /* DISPDATA_H_ */

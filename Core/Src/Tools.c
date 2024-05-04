@@ -23,16 +23,16 @@ bool Seg2Digit( uint8_t code, int8_t *digit)
 	bool ret = true;
 
 	switch( code){
-	case 0x3b:	*digit =  0;	break;
-	case 0x60:	*digit =  1;	break;
-	case 0x53:	*digit =  2;	break;
-	case 0x63:	*digit =  3;	break;
-	case 0x6c:	*digit =  4;	break;
-	case 0x2f:	*digit =  5;	break;
+	case 0x5f:	*digit =  0;	break;
+	case 0x50:	*digit =  1;	break;
+	case 0x6e:	*digit =  2;	break;
+	case 0x7a:	*digit =  3;	break;
+	case 0x71:	*digit =  4;	break;
+	case 0x3b:	*digit =  5;	break;
 	case 0x3f:	*digit =  6;	break;
-	case 0x61:	*digit =  7;	break;
+	case 0x52:	*digit =  7;	break;
 	case 0x7f:	*digit =  8;	break;
-	case 0x6f:	*digit =  9;	break;
+	case 0x7b:	*digit =  9;	break;
 	default:	ret = false;	break;
 	}
 	return ret;

@@ -216,7 +216,6 @@ void SC2004CS_SetDdAddr( SC2004CS_HANDLE *handle, uint8_t addr)
 
 	data = ( addr & 0xff) | 0x80;
 	write( handle, data, false);
-	DELAY( DELAY_37);
 }
 
 /**
@@ -236,6 +235,15 @@ void SC2004CS_GetBusy( SC2004CS_HANDLE *handle, bool *busy, uint8_t *addr)
 	*addr = data & 0x7f;
 }
 
+bool SC2004CS_SetPos( SC2004CS_HANDLE *handle, int32_t row, int32_t col)
+{
+	if( ( row < 0) || ( row >= SC2004CS_COLS) || ( col < 0) || ( col >= SC2004CS_ROWS)) return false;
+
+	SC2004CS_SetDdAddr( handle, ( ROW[row] + col));
+
+	return true;
+}
+
 /**
  * @brief set SC2004CS data
  *
@@ -245,7 +253,6 @@ void SC2004CS_GetBusy( SC2004CS_HANDLE *handle, bool *busy, uint8_t *addr)
 void SC2004CS_SetData( SC2004CS_HANDLE *handle, uint8_t data)
 {
 	write( handle, data, true);
-	DELAY( DELAY_37);
 }
 
 /**
@@ -257,47 +264,6 @@ void SC2004CS_SetData( SC2004CS_HANDLE *handle, uint8_t data)
 void SC2004CS_GetData( SC2004CS_HANDLE *handle, uint8_t *data)
 {
 	read( handle, data, true);
-	DELAY( DELAY_37);
-}
-
-/**
- * @brief SC2004CS set char
- *
- * @param handle	SC2004CS driver handle
- * @param row		char column
- * @param col		char row
- * @param data		char data
- * @return			ttrue : set / false : cannot set
- */
-bool SC2004CS_SetChar( SC2004CS_HANDLE *handle, int32_t row, int32_t col, char data)
-{
-	if( ( row < 0) || ( row >= SC2004CS_COLS) || ( col < 0) || ( col >= SC2004CS_ROWS)) return false;
-
-	SC2004CS_SetDdAddr( handle, ( ROW[row] + col));
-	SC2004CS_SetData( handle, data);
-	return true;
-}
-
-/**
- * @brief SC2004CS set text
- *
- * @param handle	SC2004CS driver handle
- * @param col		text column
- * @param row		1st char row
- * @param len		text length
- * @param data		text data
- * @return			true : set / false : cannot set
- */
-bool SC2004CS_SetText( SC2004CS_HANDLE *handle, int32_t row, int32_t col, char *data, int32_t len)
-{
-
-	if( ( row < 0) || ( row >= SC2004CS_COLS) || ( col < 0) || ( ( col + len) >= SC2004CS_ROWS)) return false;
-
-	SC2004CS_SetDdAddr( handle, ( ROW[row] + col));
-	for( int32_t i = 0; i < len; i++){
-		SC2004CS_SetData( handle, data[i]);
-	}
-	return true;
 }
 
 /**

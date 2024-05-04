@@ -68,8 +68,13 @@ void Error_Handler(void);
 #define CS0_Pin GPIO_PIN_4
 #define CS0_GPIO_Port GPIOA
 #define CS0_EXTI_IRQn EXTI4_IRQn
+#define SCK_Pin GPIO_PIN_5
+#define SCK_GPIO_Port GPIOA
+#define SCK_EXTI_IRQn EXTI9_5_IRQn
 #define LCD_EN_Pin GPIO_PIN_6
 #define LCD_EN_GPIO_Port GPIOA
+#define DATA_Pin GPIO_PIN_7
+#define DATA_GPIO_Port GPIOA
 #define CS1_Pin GPIO_PIN_0
 #define CS1_GPIO_Port GPIOB
 #define CS1_EXTI_IRQn EXTI0_IRQn

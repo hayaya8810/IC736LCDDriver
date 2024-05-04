@@ -22,7 +22,9 @@
 #include "stm32g4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "LC7582_drv.h"
 #include "DispData.h"
+#include "DispLcd.h"
 
 /* USER CODE END Includes */
 
@@ -60,6 +62,7 @@
 extern TIM_HandleTypeDef htim1;
 /* USER CODE BEGIN EV */
 extern DISP_DATA_HANDLE *hdisp_data;
+extern DISP_LCD_HANDLE *hdisp_lcd;
 
 /* USER CODE END EV */
 
@@ -230,6 +233,20 @@ void EXTI4_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles EXTI line[9:5] interrupts.
+  */
+void EXTI9_5_IRQHandler(void)
+{
+  /* USER CODE BEGIN EXTI9_5_IRQn 0 */
+
+  /* USER CODE END EXTI9_5_IRQn 0 */
+  HAL_GPIO_EXTI_IRQHandler(SCK_Pin);
+  /* USER CODE BEGIN EXTI9_5_IRQn 1 */
+
+  /* USER CODE END EXTI9_5_IRQn 1 */
+}
+
+/**
   * @brief This function handles TIM1 update interrupt and TIM16 global interrupt.
   */
 void TIM1_UP_TIM16_IRQHandler(void)
@@ -251,7 +268,16 @@ void TIM1_UP_TIM16_IRQHandler(void)
   */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	DISP_DATA_EXTI_Callback( hdisp_data, ( GPIO_Pin == CS0_Pin)? true: false, ( GPIO_Pin == CS0_Pin)? true: false);
+	LC7582_EXTI_Callback( hdisp_data->LC7582_HANDLE, GPIO_Pin);
 }
 
+/**
+  * @brief  Period elapsed callback in non-blocking mode
+  * @param  htim TIM handle
+  * @retval None
+  */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+	DISP_LCD_PeriodElapsedCallback( hdisp_lcd);
+}
 /* USER CODE END 1 */

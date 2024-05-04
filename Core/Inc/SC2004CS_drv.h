@@ -110,9 +110,8 @@ void SC2004CS_SetFunction( SC2004CS_HANDLE *handle, SC2004CS_FUNCTION flg);
 void SC2004CS_SetCgAddr( SC2004CS_HANDLE *handle, uint8_t addr);
 void SC2004CS_SetDdAddr( SC2004CS_HANDLE *handle, uint8_t addr);
 void SC2004CS_GetBusy( SC2004CS_HANDLE *handle, bool *busy, uint8_t *addr);
+bool SC2004CS_SetPos( SC2004CS_HANDLE *handle, int32_t row, int32_t col);
 void SC2004CS_SetData( SC2004CS_HANDLE *handle, uint8_t data);
 void SC2004CS_GetData( SC2004CS_HANDLE *handle, uint8_t *data);
-bool SC2004CS_SetChar( SC2004CS_HANDLE *handle, int32_t row, int32_t col, char data);
-bool SC2004CS_SetText( SC2004CS_HANDLE *handle, int32_t row, int32_t col, char *data, int32_t len);
 
 #endif /* INC_SC2004CS_DRV_H_ */
