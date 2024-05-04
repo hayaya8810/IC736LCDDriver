@@ -45,6 +45,7 @@ DISP_LCD_HANDLE *DISP_LCD_Init( TIM_HandleTypeDef *timer_handle, SC2004CS_HANDLE
 	if( ret == NULL) return ret;
 
 	memset( ret, 0, sizeof(DISP_LCD_HANDLE));
+	memset( ret->DISP_IMAGE, ' ', SC2004CS_ROWS * SC2004CS_COLS * sizeof(uint8_t));
 
 	ret->TIMER_HANDLE = timer_handle;
 	ret->LCD_HANDLE = lcd_handle;
@@ -52,6 +53,11 @@ DISP_LCD_HANDLE *DISP_LCD_Init( TIM_HandleTypeDef *timer_handle, SC2004CS_HANDLE
 	ret->STATE = DISP_LCD_IDLE;
 
 	return ret;
+}
+
+void DISP_LCD_DispStart( DISP_LCD_HANDLE *handle)
+{
+	HAL_TIM_Base_Start_IT( handle->TIMER_HANDLE);
 }
 
 /**
@@ -64,39 +70,51 @@ void DISP_LCD_DispFixData( DISP_LCD_HANDLE *handle)
 	char text[40];
 
 	sprintf( text, "k");
-	strcpy( (char*)&handle->DISP_IMAGE[2][9], text);
-	strcpy( (char*)&handle->DISP_IMAGE[3][9], text);
+	strncpy( (char*)&handle->DISP_IMAGE[2][9], text, strlen( text));
+	strncpy( (char*)&handle->DISP_IMAGE[3][9], text, strlen( text));
 
 	sprintf( text, "CH");
-	strcpy( (char*)&handle->DISP_IMAGE[3][18], text);
+	strncpy( (char*)&handle->DISP_IMAGE[3][18], text, strlen( text));
 }
 
 void DISP_LCD_DispValData( DISP_LCD_HANDLE *handle)
 {
+	DISP_LCD_STATE state;
+
+	__disable_irq();
+	state = handle->STATE;
+	__enable_irq();
+
 	if( DISP_DATA_Updated( handle->DATA_HANDLE)){
-		disp_ext( handle);
-		disp_tune( handle);
-		disp_mode( handle);
-		disp_vfo( handle);
-		disp_lock( handle);
-		disp_xfc( handle);
-		disp_ft( handle);
-		disp_rit( handle);
-		disp_dtx( handle);
-		disp_memo( handle);
-		disp_blank( handle);
-		disp_split( handle);
-		disp_ts( handle);
-		disp_main_freq( handle);
-		disp_sub_freq( handle);
-		disp_ch( handle);
+		if( state == DISP_LCD_IDLE){
+			disp_ext( handle);
+			disp_tune( handle);
+			disp_mode( handle);
+			disp_vfo( handle);
+			disp_lock( handle);
+			disp_xfc( handle);
+			disp_ft( handle);
+			disp_rit( handle);
+			disp_dtx( handle);
+			disp_memo( handle);
+			disp_blank( handle);
+			disp_split( handle);
+			disp_ts( handle);
+			disp_main_freq( handle);
+			disp_sub_freq( handle);
+			disp_ch( handle);
+			__disable_irq();
+			handle->UPDATED = true;
+			__enable_irq();
+		}
+		DIPS_DATA_UpdateClear( handle->DATA_HANDLE);
 	}
 }
 
 void DISP_LCD_PeriodElapsedCallback( DISP_LCD_HANDLE *handle)
 {
 	if( handle->STATE == DISP_LCD_IDLE){
-		if( DISP_DATA_Updated( handle->DATA_HANDLE)){
+		if( handle->UPDATED){
 			handle->COL = 0;
 			handle->ROW = 0;
 			handle->STATE = DISP_LCD_ADDR;
@@ -105,14 +123,19 @@ void DISP_LCD_PeriodElapsedCallback( DISP_LCD_HANDLE *handle)
 		SC2004CS_SetPos( handle->LCD_HANDLE, handle->ROW, handle->COL);
 		handle->STATE = DISP_LCD_WRITE;
 	}else if( handle->STATE == DISP_LCD_WRITE){
-		SC2004CS_SetData( handle->LCD_HANDLE, handle->DISP_IMAGE[handle->COL][handle->ROW++]);
-		if( handle->ROW >= SC2004CS_ROWS){
-			handle->ROW = 0;
+		SC2004CS_SetData( handle->LCD_HANDLE, handle->DISP_IMAGE[handle->ROW][handle->COL]);
+		if( handle->COL < SC2004CS_COLS - 1){
 			handle->COL++;
-		}
-		if( handle->COL >= SC2004CS_COLS){
-			DIPS_DATA_UpdateClear( handle->DATA_HANDLE);
-			handle->STATE = DISP_LCD_IDLE;
+		}else{
+			handle->COL = 0;
+			if( handle->ROW < SC2004CS_ROWS - 1){
+				handle->ROW++;
+				handle->STATE = DISP_LCD_ADDR;
+			}else{
+				handle->ROW = 0;
+				handle->STATE = DISP_LCD_IDLE;
+				handle->UPDATED = false;
+			}
 		}
 	}else{
 		// do nothing
@@ -139,7 +162,7 @@ static void disp_ext( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "  ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[0][0], text);
+	strncpy( (char*)&handle->DISP_IMAGE[0][0], text, strlen( text));
 }
 
 /**
@@ -164,7 +187,7 @@ static void disp_tune( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "THR");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[1][0], text);
+	strncpy( (char*)&handle->DISP_IMAGE[1][0], text, strlen( text));
 }
 
 /**
@@ -211,7 +234,7 @@ static void disp_mode( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "   ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[0][3], text);
+	strncpy( (char*)&handle->DISP_IMAGE[0][3], text, strlen( text));
 }
 
 /**
@@ -238,7 +261,7 @@ static void disp_vfo( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "    ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[0][7], text);
+	strncpy( (char*)&handle->DISP_IMAGE[0][7], text, strlen( text));
 }
 
 static void disp_lock( DISP_LCD_HANDLE *handle)
@@ -253,7 +276,7 @@ static void disp_lock( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "    ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[1][7], text);
+	strncpy( (char*)&handle->DISP_IMAGE[1][7], text, strlen( text));
 }
 
 static void disp_xfc( DISP_LCD_HANDLE *handle)
@@ -268,7 +291,7 @@ static void disp_xfc( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, " ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[2][10], text);
+	strncpy( (char*)&handle->DISP_IMAGE[2][10], text, strlen( text));
 }
 
 static void disp_ft( DISP_LCD_HANDLE *handle)
@@ -283,7 +306,7 @@ static void disp_ft( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, " ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[3][10], text);
+	strncpy( (char*)&handle->DISP_IMAGE[3][10], text, strlen( text));
 }
 
 /**
@@ -306,7 +329,7 @@ static void disp_rit( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "   ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[0][12], text);
+	strncpy( (char*)&handle->DISP_IMAGE[0][12], text, strlen( text));
 }
 
 /**
@@ -329,7 +352,7 @@ static void disp_dtx( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "   ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[1][12], text);
+	strncpy( (char*)&handle->DISP_IMAGE[1][12], text, strlen( text));
 }
 
 /**
@@ -352,7 +375,7 @@ static void disp_memo( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "   ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[3][12], text);
+	strncpy( (char*)&handle->DISP_IMAGE[3][12], text, strlen( text));
 }
 
 /**
@@ -375,7 +398,7 @@ static void disp_blank( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "   ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[2][12], text);
+	strncpy( (char*)&handle->DISP_IMAGE[2][12], text, strlen( text));
 }
 
 /**
@@ -398,7 +421,7 @@ static void disp_split( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, "    ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[1][16], text);
+	strncpy( (char*)&handle->DISP_IMAGE[1][16], text, strlen( text));
 }
 
 /**
@@ -418,7 +441,7 @@ static void disp_ts( DISP_LCD_HANDLE *handle)
 	}else{
 		sprintf( text, " ");
 	}
-	strcpy( (char*)&handle->DISP_IMAGE[1][5], text);
+	strncpy( (char*)&handle->DISP_IMAGE[1][5], text, strlen( text));
 }
 
 /**
@@ -452,7 +475,7 @@ static void disp_main_freq( DISP_LCD_HANDLE *handle)
 					handle->COMP_DATA.MAIN_DOT,
 					handle->COMP_DATA.MAIN_FREQ,
 					text);
-	strcpy( (char*)&handle->DISP_IMAGE[2][0], text);
+	strncpy( (char*)&handle->DISP_IMAGE[2][0], text, strlen( text));
 }
 
 /**
@@ -486,7 +509,7 @@ static void disp_sub_freq( DISP_LCD_HANDLE *handle)
 					handle->COMP_DATA.SUB_DOT,
 					handle->COMP_DATA.SUB_FREQ,
 					text);
-	strcpy( (char*)&handle->DISP_IMAGE[3][0], text);
+	strncpy( (char*)&handle->DISP_IMAGE[3][0], text, strlen( text));
 }
 
 /**
@@ -509,13 +532,13 @@ static void disp_ch( DISP_LCD_HANDLE *handle)
 		handle->COMP_DATA.MEMO_CH[i] = handle->DATA_HANDLE->COMP_DATA.MEMO_CH[i];
 
 		if( Seg2Digit( handle->COMP_DATA.MEMO_CH[i], &digit)){
-			text[i] = digit + 0x30;
+			text[1 - i] = digit + 0x30;
 		}else{
-			text[i] = ' ';
+			text[1 - i] = ' ';
 		}
 	}
 	text[2] = 0x00;
-	strcpy( (char*)&handle->DISP_IMAGE[3][16], text);
+	strncpy( (char*)&handle->DISP_IMAGE[3][16], text, strlen( text));
 }
 
 /**
@@ -540,24 +563,24 @@ static char *get_freq_text( const bool comma, const bool dot, const int8_t *freq
 		text[2] = ' ';
 	}
 	if( dot){
-		text[6] = '.';
+		text[6] = ',';
 	}else{
 		text[6] = ' ';
 	}
 	if( Seg2Digit( freq[0], &digit)){
-		text[0] = digit + 0x30;
+		text[8] = digit + 0x30;
 	}else{
-		text[0] = ' ';
+		text[8] = ' ';
 	}
 	if( Seg2Digit( freq[1], &digit)){
-		text[1] = digit + 0x30;
+		text[7] = digit + 0x30;
 	}else{
-		text[1] = ' ';
+		text[7] = ' ';
 	}
 	if( Seg2Digit( freq[2], &digit)){
-		text[3] = digit + 0x30;
+		text[5] = digit + 0x30;
 	}else{
-		text[3] = ' ';
+		text[5] = ' ';
 	}
 	if( Seg2Digit( freq[3], &digit)){
 		text[4] = digit + 0x30;
@@ -565,19 +588,19 @@ static char *get_freq_text( const bool comma, const bool dot, const int8_t *freq
 		text[4] = ' ';
 	}
 	if( Seg2Digit( freq[4], &digit)){
-		text[5] = digit + 0x30;
+		text[3] = digit + 0x30;
 	}else{
-		text[5] = ' ';
+		text[3] = ' ';
 	}
 	if( Seg2Digit( freq[5], &digit)){
-		text[7] = digit + 0x30;
+		text[1] = digit + 0x30;
 	}else{
-		text[7] = ' ';
+		text[1] = ' ';
 	}
 	if( Seg2Digit( freq[6], &digit)){
-		text[8] = digit + 0x30;
+		text[0] = digit + 0x30;
 	}else{
-		text[8] = ' ';
+		text[0] = ' ';
 	}
 	text[9] = 0x00;
 	return text;

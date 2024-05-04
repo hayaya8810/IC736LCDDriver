@@ -65,40 +65,6 @@ bool LC7582_GetDat1Fin( LC7582_HANDLE *handle)
 }
 
 /**
- * @brief get serial0 packet counter
- *
- * @param handle	LC7582 driver handle
- * @return			packet counter
- */
-uint32_t LC7582_GetPacket0Cnt( LC7582_HANDLE *handle)
-{
-	uint32_t ret;
-
-	__disable_irq();
-	ret = handle->PACKET0_CNT;
-	__enable_irq();
-
-	return ret;
-}
-
-/**
- * @brief get serial1 packet counter
- *
- * @param handle	LC7582 driver handle
- * @return			packet counter
- */
-uint32_t LC7582_GetPacket1Cnt( LC7582_HANDLE *handle)
-{
-	uint32_t ret;
-
-	__disable_irq();
-	ret = handle->PACKET1_CNT;
-	__enable_irq();
-
-	return ret;
-}
-
-/**
  * @brief get serial0 received data
  *
  * @param handle	LC7582 driver handle
@@ -140,8 +106,6 @@ void LC7582_EXTI_Callback( LC7582_HANDLE *handle, uint16_t GPIO_Pin)
 		if( HAL_GPIO_ReadPin( handle->PINS.CS0.PORT, handle->PINS.CS0.PIN) == GPIO_PIN_SET){
 			handle->STATE = LC7582_READ0;
 			handle->BIT_INDEX0 = 0;
-			handle->PACKET1_CNT = 0;
-			handle->PACKET0_CNT++;
 		}else{
 			handle->STATE = LC7582_IDLE;
 			handle->DATA0_FIN = true;
@@ -150,8 +114,6 @@ void LC7582_EXTI_Callback( LC7582_HANDLE *handle, uint16_t GPIO_Pin)
 		if( HAL_GPIO_ReadPin( handle->PINS.CS1.PORT, handle->PINS.CS1.PIN) == GPIO_PIN_SET){
 			handle->STATE = LC7582_READ1;
 			handle->BIT_INDEX1 = 0;
-			handle->PACKET0_CNT = 0;
-			handle->PACKET1_CNT++;
 		}else{
 			handle->STATE = LC7582_IDLE;
 			handle->DATA1_FIN = true;

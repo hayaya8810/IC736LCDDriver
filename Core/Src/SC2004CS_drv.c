@@ -214,7 +214,7 @@ void SC2004CS_SetDdAddr( SC2004CS_HANDLE *handle, uint8_t addr)
 {
 	uint8_t data;
 
-	data = ( addr & 0xff) | 0x80;
+	data = ( addr & 0x7f) | 0x80;
 	write( handle, data, false);
 }
 
@@ -237,7 +237,7 @@ void SC2004CS_GetBusy( SC2004CS_HANDLE *handle, bool *busy, uint8_t *addr)
 
 bool SC2004CS_SetPos( SC2004CS_HANDLE *handle, int32_t row, int32_t col)
 {
-	if( ( row < 0) || ( row >= SC2004CS_COLS) || ( col < 0) || ( col >= SC2004CS_ROWS)) return false;
+	if( ( row < 0) || ( row >= SC2004CS_ROWS) || ( col < 0) || ( col >= SC2004CS_COLS)) return false;
 
 	SC2004CS_SetDdAddr( handle, ( ROW[row] + col));
 

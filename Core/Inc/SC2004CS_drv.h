@@ -14,17 +14,17 @@
 
 /**
  * @def SC2004SC_ROWS
- * @brief text rows
- *
- */
-#define SC2004CS_ROWS	20
-
-/**
- * @def SC2004SC_COLS
  * @brief text columns
  *
  */
-#define SC2004CS_COLS	4
+#define SC2004CS_COLS	20
+
+/**
+ * @def SC2004SC_COLS
+ * @brief text rows
+ *
+ */
+#define SC2004CS_ROWS	4
 
 /**
  * @struct _SC2004CS_IO

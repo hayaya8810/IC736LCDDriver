@@ -96,11 +96,7 @@ static uint8_t HOGE11[7];
  */
 static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src)
 {
-	uint32_t cnt;
-
-	cnt = LC7582_GetPacket0Cnt( handle->LC7582_HANDLE);
-
-	if( cnt == 1){
+	if( ( src[6] & 0x01) == 0x00){
 		memcpy( HOGE00, src, 7);
 
 		handle->COMP_DATA.TONE_MODE    = ( src[2] & 0x80)? true: false;
@@ -112,7 +108,7 @@ static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src)
 		handle->COMP_DATA.MAIN_FREQ[1] = src[3] & 0x7f;
 		handle->COMP_DATA.MAIN_FREQ[2] = src[4] & 0x7f;
 		handle->COMP_DATA.MAIN_FREQ[3] = src[5] & 0x7f;
-	}else if( cnt == 2){
+	}else{
 		memcpy( HOGE01, src, 7);
 
 		handle->COMP_DATA.AM_MODE      = ( src[0] & 0x80)? true: false;
@@ -131,8 +127,6 @@ static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src)
 		handle->COMP_DATA.MAIN_FREQ[6] = src[2] & 0x7f;
 
 		handle->UPDATED = true;
-	}else{
-		// do nothing
 	}
 }
 
@@ -147,9 +141,7 @@ static void update_data_ic1( DISP_DATA_HANDLE *handle, uint8_t *src)
  */
 static void update_data_ic2( DISP_DATA_HANDLE *handle, uint8_t *src)
 {
-	uint32_t cnt = LC7582_GetPacket1Cnt( handle->LC7582_HANDLE);
-
-	if( cnt == 1){
+	if( ( src[6] & 0x01) == 0x00){
 		memcpy( HOGE10, src, 7);
 
 		handle->COMP_DATA.CH_MODE     = ( src[0] & 0x80)? true: false;
@@ -165,7 +157,7 @@ static void update_data_ic2( DISP_DATA_HANDLE *handle, uint8_t *src)
 		handle->COMP_DATA.SUB_FREQ[1] = src[3] & 0x7f;
 		handle->COMP_DATA.SUB_FREQ[2] = src[4] & 0x7f;
 		handle->COMP_DATA.SUB_FREQ[3] = src[5] & 0x7f;
-	}else if( cnt == 2){
+	}else{
 		memcpy( HOGE11, src, 7);
 
 		handle->COMP_DATA.D_TX_MODE   = ( src[0] & 0x80)? true: false;
@@ -181,7 +173,5 @@ static void update_data_ic2( DISP_DATA_HANDLE *handle, uint8_t *src)
 		handle->COMP_DATA.SUB_FREQ[6] = src[2] & 0x7f;
 
 		handle->UPDATED = true;
-	}else{
-		// do nothing
 	}
 }
